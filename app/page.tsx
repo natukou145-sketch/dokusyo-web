@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSlug from "rehype-slug";
+import remarkBreaks from "remark-breaks";
 import GithubSlugger from "github-slugger";
 
 interface Heading {
@@ -55,8 +56,10 @@ export default function Home() {
   );
 
   const scrollTo = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setTocOpen(false);
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    });
   }, []);
 
   const headings = content ? extractHeadings(content) : [];
@@ -134,7 +137,7 @@ export default function Home() {
       {/* 本文 */}
       <main className="flex-1 px-4 py-6">
         <article className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-p:leading-relaxed prose-p:my-3">
-          <ReactMarkdown rehypePlugins={[rehypeSlug]}>{content}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkBreaks]} rehypePlugins={[rehypeSlug]}>{content}</ReactMarkdown>
         </article>
       </main>
 
