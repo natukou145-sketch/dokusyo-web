@@ -122,7 +122,14 @@ export default function Home() {
           <h1 className="flex-1 text-sm font-bold truncate text-center">
             {fileName}
           </h1>
-          <div className="flex-none flex items-center gap-1">
+          <div className="flex-none flex items-center">
+            <button
+              onClick={openFilePicker}
+              className="w-8 h-8 flex items-center justify-center text-base rounded-full active:bg-gray-100 dark:active:bg-gray-800"
+              aria-label="再読み込み"
+            >
+              ↻
+            </button>
             <button
               onClick={() => changeFontSize(-1)}
               disabled={fontSize <= FONT_SIZES[0]}
