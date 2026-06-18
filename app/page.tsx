@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkBreaks from "remark-breaks";
@@ -29,10 +29,26 @@ function extractHeadings(markdown: string): Heading[] {
 }
 
 export default function Home() {
+  const FONT_SIZES = [14, 16, 18, 20, 22];
   const [content, setContent] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [tocOpen, setTocOpen] = useState(false);
+  const [fontSize, setFontSize] = useState(16);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("dokusyo-font-size");
+    if (saved) setFontSize(Number(saved));
+  }, []);
+
+  const changeFontSize = useCallback((delta: number) => {
+    setFontSize((prev) => {
+      const idx = FONT_SIZES.indexOf(prev);
+      const next = FONT_SIZES[Math.max(0, Math.min(FONT_SIZES.length - 1, idx + delta))];
+      localStorage.setItem("dokusyo-font-size", String(next));
+      return next;
+    });
+  }, []);
 
   const openFilePicker = useCallback(() => {
     fileInputRef.current?.click();
@@ -106,6 +122,24 @@ export default function Home() {
           <h1 className="flex-1 text-sm font-bold truncate text-center">
             {fileName}
           </h1>
+          <div className="flex-none flex items-center gap-1">
+            <button
+              onClick={() => changeFontSize(-1)}
+              disabled={fontSize <= FONT_SIZES[0]}
+              className="w-8 h-8 flex items-center justify-center text-xs rounded-full active:bg-gray-100 dark:active:bg-gray-800 disabled:opacity-30"
+              aria-label="文字を小さく"
+            >
+              A-
+            </button>
+            <button
+              onClick={() => changeFontSize(1)}
+              disabled={fontSize >= FONT_SIZES[FONT_SIZES.length - 1]}
+              className="w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full active:bg-gray-100 dark:active:bg-gray-800 disabled:opacity-30"
+              aria-label="文字を大きく"
+            >
+              A+
+            </button>
+          </div>
         </div>
       </header>
 
@@ -136,7 +170,10 @@ export default function Home() {
 
       {/* 本文 */}
       <main className="flex-1 px-4 py-6">
-        <article className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-p:leading-relaxed prose-p:my-3">
+        <article
+          className="prose dark:prose-invert max-w-none prose-headings:font-bold prose-p:leading-relaxed prose-p:my-3"
+          style={{ fontSize: `${fontSize}px` }}
+        >
           <ReactMarkdown remarkPlugins={[remarkBreaks]} rehypePlugins={[rehypeSlug]}>{content}</ReactMarkdown>
         </article>
       </main>
